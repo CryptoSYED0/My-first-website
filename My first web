@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Fun Facts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .fact-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fact-text {
+            font-size: 1.3em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .fact-category {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-next:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:active {
+            transform: translateY(0);
+        }
+
+        .btn-copy {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-copy:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .copy-feedback {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .copy-feedback.show {
+            opacity: 1;
+        }
+
+        .fact-counter {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .fact-text {
+                font-size: 1.1em;
+            }
+
+            .fact-box {
+                padding: 25px;
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Fun Facts</h1>
+            <p>Click the button below to discover amazing facts!</p>
+        </div>
+
+        <div class="fact-box">
+            <div class="fact-category" id="category">General</div>
+            <p class="fact-text" id="fact">Click "Next Fact" to get started!</p>
+            <div class="fact-counter">
+                <span id="counter">0</span> / <span id="total">0</span>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-next" onclick="getNextFact()">Next Fact →</button>
+            <button class="btn-copy" onclick="copyFact()">📋 Copy</button>
+        </div>
+
+        <div class="copy-feedback" id="feedback">Copied to clipboard!</div>
+    </div>
+
+    <script>
+        const facts = [
+            {
+                category: "Science",
+                text: "Honey never spoils! Archaeologists have found 3,000-year-old honey in Egyptian tombs that was still edible."
+            },
+            {
+                category: "Animals",
+                text: "Octopuses have three hearts: two pump blood to the gills, and one pumps blood to the rest of the body."
+            },
+            {
+                category: "Space",
+                text: "A day on Venus is longer than a year on Venus! Venus takes 243 Earth days to rotate, but only 225 days to orbit the sun."
+            },
+            {
+                category: "History",
+                text: "The Great Wall of China is not visible from space with the naked eye, contrary to popular belief."
+            },
+            {
+                category: "Technology",
+                text: "The first webcam was created to monitor a coffee pot! Scientists wanted to check if there was coffee available before making the trip to the break room."
+            },
+            {
+                category: "Biology",
+                text: "Your body contains about 37.2 trillion cells, and you shed about 30,000-40,000 dead skin cells every minute."
+            },
+            {
+                category: "Geography",
+                text: "Russia has 11 time zones, more than any other country in the world."
+            },
+            {
+                category: "Animals",
+                text: "A group of flamingos is called a 'flamboyance' of flamingos."
+            },
+            {
+                category: "Science",
+                text: "Water can exist in three states at once: this is called the triple point of water at 0.01°C."
+            },
+            {
+                category: "General",
+                text: "Bananas are berries, but strawberries are not! Botanically speaking, bananas are berries and strawberries are aggregate fruits."
+            },
+            {
+                category: "Space",
+                text: "The sun accounts for 99.86% of all the mass in our entire solar system."
+            },
+            {
+                category: "Technology",
+                text: "The '@' symbol is called different things around the world: 'at' in English, 'snail' in French, and 'little duck' in Greek."
+            },
+            {
+                category: "Animals",
+                text: "Dolphins have names for each other and will respond to their individual names."
+            },
+            {
+                category: "History",
+                text: "Cleopatra lived closer to the moon landing than to the construction of the Great Pyramid."
+            },
+            {
+                category: "Science",
+                text: "Tardigrades (water bears) can survive in extreme conditions, including the vacuum of space!"
+            }
+        ];
+
+        let currentFactIndex = -1;
+
+        function getNextFact() {
+            currentFactIndex = Math.floor(Math.random() * facts.length);
+            const fact = facts[currentFactIndex];
+
+            document.getElementById('category').textContent = fact.category;
+            document.getElementById('fact').textContent = fact.text;
+            document.getElementById('counter').textContent = currentFactIndex + 1;
+            document.getElementById('total').textContent = facts.length;
+
+            // Clear the feedback message
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('show');
+        }
+
+        function copyFact() {
+            const factText = document.getElementById('fact').textContent;
+            const category = document.getElementById('category').textContent;
+            const textToCopy = `[${category}] ${factText}`;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const feedback = document.getElementById('feedback');
+                feedback.classList.add('show');
+                setTimeout(() => {
+                    feedback.classList.remove('show');
+                }, 2000);
+            });
+        }
+
+        // Load the first fact on page load
+        window.addEventListener('load', getNextFact);
+    </script>
+</body>
+</html>
